@@ -10,37 +10,6 @@ SOURCE = "https://9280.kstore.vip/aiwex.json"
 OUTPUT_FILE = "fish.json"
 
 # ==========================
-# 保留站点白名单（以你给的 25 个为准）
-# ==========================
-KEEP_KEYS = {
-    "Douban",
-    "Wexconfig",
-    "花卷",
-    "玩偶",
-    "AiNewMuOu",
-    "AiNewDuoDuo",
-    "WexHanXiaoQuan",
-    "WexAiGuaZi",
-    "WexAiGuLu",
-    "WexAiDuBoKu",
-    "WexAiYueYue",
-    "WexAiWenCai",
-    "WexFengYe4K",
-    "賤賤",
-    "WexAiPingGuo",
-    "WexAiJuZhi",
-    "下饭",
-    "WexAiYiYs",
-    "WexAiReBo",
-    "AppV7 | 大师兄",
-    "AppV7 | 粉猪追剧",
-    "AppV7 | 追剧达人",
-    "AppV7 | 小柚子",
-    "AppV7 | 蒙太奇",
-    "AppV7 | 小黄人",
-}
-
-# ==========================
 # key → 新 name
 # ==========================
 RENAME_MAP = {
@@ -70,6 +39,37 @@ RENAME_MAP = {
     "AppV7 | 蒙太奇": "太奇┃秒播",
     "AppV7 | 小黄人": "黄人┃秒播",
 }
+
+# ==========================
+# 指定输出顺序（25 个）
+# ==========================
+ORDER_KEYS = [
+    "Douban",
+    "Wexconfig",
+    "AiNewMuOu",
+    "花卷",
+    "玩偶",
+    "AiNewDuoDuo",
+    "WexAiReBo",
+    "WexAiJuZhi",
+    "WexAiGuaZi",
+    "WexAiGuLu",
+    "WexAiDuBoKu",
+    "WexAiYueYue",
+    "WexAiWenCai",
+    "WexFengYe4K",
+    "賤賤",
+    "WexAiPingGuo",
+    "下饭",
+    "AppV7 | 大师兄",
+    "AppV7 | 粉猪追剧",
+    "AppV7 | 追剧达人",
+    "AppV7 | 小柚子",
+    "AppV7 | 蒙太奇",
+    "AppV7 | 小黄人",
+    "WexAiYiYs",
+    "WexHanXiaoQuan",
+]
 
 # ==========================
 # 读取 JSON
@@ -115,28 +115,30 @@ def main():
     if not source_sites:
         raise Exception("源接口没有 sites 数据")
 
+    # 源接口按 key 建索引
+    site_by_key = {s.get("key"): s for s in source_sites}
+
     filtered_sites = []
     print()
     print("====================")
-    print("按 key 白名单过滤站点...")
+    print("按指定顺序过滤站点...")
     print("====================")
 
-    for site in source_sites:
-        key = site.get("key", "")
-        if key not in KEEP_KEYS:
+    for key in ORDER_KEYS:
+        site = site_by_key.get(key)
+        if not site:
             continue
         new_site = site.copy()
-        # 只改 name，其它字段原样保留
         if key in RENAME_MAP:
             new_site["name"] = RENAME_MAP[key]
         filtered_sites.append(new_site)
 
     if len(filtered_sites) == 0:
-        raise Exception("没有匹配到任何站点，请检查白名单！")
+        raise Exception("没有匹配到任何站点，请检查 ORDER_KEYS！")
 
     # 提示源接口缺失的 key
     found_keys = {s.get("key") for s in filtered_sites}
-    missing = KEEP_KEYS - found_keys
+    missing = set(ORDER_KEYS) - found_keys
     if missing:
         print()
         print("⚠️ 源接口缺少以下 key（未保留）:")
