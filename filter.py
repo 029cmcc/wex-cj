@@ -56,7 +56,7 @@ RENAME_MAP = {
 # ==========================
 GROUPS = {
     "4K": {
-        "file": "fish_4k.json",
+        "file": "fish.json",
         "keys": [
             "Douban",
             "Wexconfig",
@@ -86,7 +86,7 @@ GROUPS = {
         ],
     },
     "纯秒播": {
-        "file": "fish_miaobo.json",
+        "file": "fish_mb.json",
         "keys": [
             "Douban",
             "WexAiReBo",
