@@ -7,10 +7,9 @@ from datetime import datetime, timezone, timedelta
 # 原作者源接口（固定）
 # ==========================
 SOURCE = "https://9280.kstore.vip/aiwex.json"
-OUTPUT_FILE = "fish.json"
 
 # ==========================
-# key → 新 name
+# key → 新 name（全局共用）
 # ==========================
 RENAME_MAP = {
     "Douban": "豆瓣┃推荐",
@@ -38,38 +37,96 @@ RENAME_MAP = {
     "AppV7 | 小柚子": "柚子┃秒播",
     "AppV7 | 蒙太奇": "太奇┃秒播",
     "AppV7 | 小黄人": "黄人┃秒播",
+    # 少儿类
+    "ChildrenAiBaoBao": "宝宝┃儿歌",
+    "ChildrenAiBeiWa": "贝贝┃儿歌",
+    "ChildrenAiTuTu": "兔兔┃儿歌",
+    "AnimeAiGongHeGuo": "共和┃动漫",
+    "AnimeXiFan": "稀饭┃动漫",
+    "AnimeCiYuanCheng": "次元┃动漫",
+    "AnimeAiMoDu": "魔都┃动漫",
+    "少儿教育": "少儿┃教育",
+    "小学课堂": "小学┃课堂",
+    "初中课堂": "初中┃课堂",
+    "高中教育": "高中┃课堂",
 }
 
 # ==========================
-# 指定输出顺序（25 个）
+# 三类站点 key 列表 + 输出文件
 # ==========================
-ORDER_KEYS = [
-    "Douban",
-    "Wexconfig",
-    "AiNewMuOu",
-    "花卷",
-    "玩偶",
-    "AiNewDuoDuo",
-    "WexAiReBo",
-    "WexAiJuZhi",
-    "WexAiGuaZi",
-    "WexAiGuLu",
-    "WexAiDuBoKu",
-    "WexAiYueYue",
-    "WexAiWenCai",
-    "WexFengYe4K",
-    "賤賤",
-    "WexAiPingGuo",
-    "下饭",
-    "AppV7 | 大师兄",
-    "AppV7 | 粉猪追剧",
-    "AppV7 | 追剧达人",
-    "AppV7 | 小柚子",
-    "AppV7 | 蒙太奇",
-    "AppV7 | 小黄人",
-    "WexAiYiYs",
-    "WexHanXiaoQuan",
-]
+GROUPS = {
+    "4K": {
+        "file": "fish_4k.json",
+        "keys": [
+            "Douban",
+            "Wexconfig",
+            "AiNewMuOu",
+            "花卷",
+            "玩偶",
+            "AiNewDuoDuo",
+            "WexAiReBo",
+            "WexAiJuZhi",
+            "WexAiGuaZi",
+            "WexAiGuLu",
+            "WexAiDuBoKu",
+            "WexAiYueYue",
+            "WexAiWenCai",
+            "WexFengYe4K",
+            "賤賤",
+            "WexAiPingGuo",
+            "下饭",
+            "AppV7 | 大师兄",
+            "AppV7 | 粉猪追剧",
+            "AppV7 | 追剧达人",
+            "AppV7 | 小柚子",
+            "AppV7 | 蒙太奇",
+            "AppV7 | 小黄人",
+            "WexAiYiYs",
+            "WexHanXiaoQuan",
+        ],
+    },
+    "纯秒播": {
+        "file": "fish_miaobo.json",
+        "keys": [
+            "Douban",
+            "WexAiReBo",
+            "WexAiJuZhi",
+            "WexAiGuaZi",
+            "WexAiGuLu",
+            "WexAiDuBoKu",
+            "WexAiYueYue",
+            "WexAiWenCai",
+            "WexFengYe4K",
+            "賤賤",
+            "WexAiPingGuo",
+            "下饭",
+            "AppV7 | 大师兄",
+            "AppV7 | 粉猪追剧",
+            "AppV7 | 追剧达人",
+            "AppV7 | 小柚子",
+            "AppV7 | 蒙太奇",
+            "AppV7 | 小黄人",
+            "WexAiYiYs",
+            "WexHanXiaoQuan",
+        ],
+    },
+    "少儿": {
+        "file": "fish_kids.json",
+        "keys": [
+            "ChildrenAiBaoBao",
+            "ChildrenAiBeiWa",
+            "ChildrenAiTuTu",
+            "AnimeAiGongHeGuo",
+            "AnimeXiFan",
+            "AnimeCiYuanCheng",
+            "AnimeAiMoDu",
+            "少儿教育",
+            "小学课堂",
+            "初中课堂",
+            "高中教育",
+        ],
+    },
+}
 
 # ==========================
 # 读取 JSON
@@ -106,6 +163,24 @@ def fetch_source():
         raise Exception(f"接口获取失败: {e}")
 
 # ==========================
+# 按给定 key 列表生成站点数组
+# ==========================
+def build_sites(source_sites, keys):
+    site_by_key = {s.get("key"): s for s in source_sites}
+    result = []
+    missing = []
+    for key in keys:
+        site = site_by_key.get(key)
+        if not site:
+            missing.append(key)
+            continue
+        new_site = site.copy()
+        if key in RENAME_MAP:
+            new_site["name"] = RENAME_MAP[key]
+        result.append(new_site)
+    return result, missing
+
+# ==========================
 # 主程序
 # ==========================
 def main():
@@ -115,40 +190,30 @@ def main():
     if not source_sites:
         raise Exception("源接口没有 sites 数据")
 
-    # 源接口按 key 建索引
-    site_by_key = {s.get("key"): s for s in source_sites}
-
-    filtered_sites = []
     print()
     print("====================")
-    print("按指定顺序过滤站点...")
+    print("按分组生成站点文件...")
     print("====================")
 
-    for key in ORDER_KEYS:
-        site = site_by_key.get(key)
-        if not site:
+    for group_name, cfg in GROUPS.items():
+        sites, missing = build_sites(source_sites, cfg["keys"])
+        if len(sites) == 0:
+            print(f"⚠️ [{group_name}] 没有匹配到任何站点，跳过生成 {cfg['file']}")
             continue
-        new_site = site.copy()
-        if key in RENAME_MAP:
-            new_site["name"] = RENAME_MAP[key]
-        filtered_sites.append(new_site)
 
-    if len(filtered_sites) == 0:
-        raise Exception("没有匹配到任何站点，请检查 ORDER_KEYS！")
+        out = data.copy()
+        out["sites"] = sites
+        save_json(cfg["file"], out)
 
-    # 提示源接口缺失的 key
-    found_keys = {s.get("key") for s in filtered_sites}
-    missing = set(ORDER_KEYS) - found_keys
-    if missing:
         print()
-        print("⚠️ 源接口缺少以下 key（未保留）:")
-        for k in sorted(missing):
-            print("   -", k)
-        print()
-
-    result = data.copy()
-    result["sites"] = filtered_sites
-    save_json(OUTPUT_FILE, result)
+        print(f"---- [{group_name}] {cfg['file']} ----")
+        print(f"站点数量: {len(sites)}")
+        if missing:
+            print("⚠️ 源接口缺少以下 key:")
+            for k in missing:
+                print("   -", k)
+        for i, s in enumerate(sites, 1):
+            print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
 
     # ==========================
     # UTC+8 时间
@@ -156,15 +221,9 @@ def main():
     end_time = datetime.now(timezone(timedelta(hours=8)))
     print()
     print("====================")
-    print("生成完成")
-    print("站点数量:", len(filtered_sites))
+    print("全部生成完成")
     print("耗时:", str(datetime.now() - start_time))
     print("时间:", end_time.strftime("%Y-%m-%d %H:%M:%S"))
-    print("====================")
-    for i, s in enumerate(filtered_sites, 1):
-        print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
-    print("====================")
-    print("输出文件:", OUTPUT_FILE)
     print("====================")
 
 if __name__ == "__main__":
