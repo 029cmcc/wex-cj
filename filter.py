@@ -9,16 +9,12 @@ from datetime import datetime, timezone, timedelta
 SOURCE = "https://9280.kstore.vip/aiwex.json"
 
 # ==========================
-# key → 新 name（全局共用）
+# key → 新 name（纯秒播使用）
 # ==========================
 RENAME_MAP = {
     "Douban": "豆瓣┃推荐",
-    "Wexconfig": "配置┃中心",
-    "花卷": "花卷┃4K",
-    "玩偶": "玩偶┃4K",
-    "AiNewMuOu": "木偶┃4K",
-    "AiNewDuoDuo": "多多┃4K",
-    "WexHanXiaoQuan": "韩剧┃秒播",
+    "WexAiReBo": "热播┃秒播",
+    "WexAiJuZhi": "橘汁┃秒播",
     "WexAiGuaZi": "瓜子┃秒播",
     "WexAiGuLu": "咕噜┃秒播",
     "WexAiDuBoKu": "独播┃秒播",
@@ -27,113 +23,44 @@ RENAME_MAP = {
     "WexFengYe4K": "小枫┃秒播",
     "賤賤": "贱片┃秒播",
     "WexAiPingGuo": "苹果┃秒播",
-    "WexAiJuZhi": "橘汁┃秒播",
     "下饭": "下饭┃秒播",
-    "WexAiYiYs": "伊影┃秒播",
-    "WexAiReBo": "热播┃秒播",
     "AppV7 | 大师兄": "师兄┃秒播",
     "AppV7 | 粉猪追剧": "粉猪┃秒播",
     "AppV7 | 追剧达人": "追剧┃秒播",
     "AppV7 | 小柚子": "柚子┃秒播",
     "AppV7 | 蒙太奇": "太奇┃秒播",
     "AppV7 | 小黄人": "黄人┃秒播",
-    # 少儿类
-    "ChildrenAiBaoBao": "宝宝┃儿歌",
-    "ChildrenAiBeiWa": "贝贝┃儿歌",
-    "ChildrenAiTuTu": "兔兔┃儿歌",
-    "AnimeAiGongHeGuo": "共和┃动漫",
-    "AnimeXiFan": "稀饭┃动漫",
-    "AnimeCiYuanCheng": "次元┃动漫",
-    "AnimeAiMoDu": "魔都┃动漫",
-    "少儿教育": "少儿┃教育",
-    "小学课堂": "小学┃课堂",
-    "初中课堂": "初中┃课堂",
-    "高中教育": "高中┃课堂",
+    "WexAiYiYs": "伊影┃秒播",
+    "WexHanXiaoQuan": "韩剧┃秒播",
 }
 
 # ==========================
-# 三类站点 key 列表 + 输出文件
+# 纯秒播站点 key 列表 + 输出文件
 # ==========================
-GROUPS = {
-    "4K": {
-        "file": "fish.json",
-        "keys": [
-            "Douban",
-            "Wexconfig",
-            "AiNewMuOu",
-            "花卷",
-            "玩偶",
-            "AiNewDuoDuo",
-            "WexAiReBo",
-            "WexAiJuZhi",
-            "WexAiGuaZi",
-            "WexAiGuLu",
-            "WexAiDuBoKu",
-            "WexAiYueYue",
-            "WexAiWenCai",
-            "WexFengYe4K",
-            "賤賤",
-            "WexAiPingGuo",
-            "下饭",
-            "AppV7 | 大师兄",
-            "AppV7 | 粉猪追剧",
-            "AppV7 | 追剧达人",
-            "AppV7 | 小柚子",
-            "AppV7 | 蒙太奇",
-            "AppV7 | 小黄人",
-            "WexAiYiYs",
-            "WexHanXiaoQuan",
-        ],
-    },
-    "纯秒播": {
-        "file": "fish_mb.json",
-        "keys": [
-            "Douban",
-            "WexAiReBo",
-            "WexAiJuZhi",
-            "WexAiGuaZi",
-            "WexAiGuLu",
-            "WexAiDuBoKu",
-            "WexAiYueYue",
-            "WexAiWenCai",
-            "WexFengYe4K",
-            "賤賤",
-            "WexAiPingGuo",
-            "下饭",
-            "AppV7 | 大师兄",
-            "AppV7 | 粉猪追剧",
-            "AppV7 | 追剧达人",
-            "AppV7 | 小柚子",
-            "AppV7 | 蒙太奇",
-            "AppV7 | 小黄人",
-            "WexAiYiYs",
-            "WexHanXiaoQuan",
-        ],
-    },
-    "少儿": {
-        "file": "fish_kids.json",
-        "keys": [
-            "ChildrenAiBaoBao",
-            "ChildrenAiBeiWa",
-            "ChildrenAiTuTu",
-            "AnimeAiGongHeGuo",
-            "AnimeXiFan",
-            "AnimeCiYuanCheng",
-            "AnimeAiMoDu",
-            "少儿教育",
-            "小学课堂",
-            "初中课堂",
-            "高中教育",
-        ],
-    },
-}
+KEYS = [
+    "Douban",
+    "WexAiReBo",
+    "WexAiJuZhi",
+    "WexAiGuaZi",
+    "WexAiGuLu",
+    "WexAiDuBoKu",
+    "WexAiYueYue",
+    "WexAiWenCai",
+    "WexFengYe4K",
+    "賤賤",
+    "WexAiPingGuo",
+    "下饭",
+    "AppV7 | 大师兄",
+    "AppV7 | 粉猪追剧",
+    "AppV7 | 追剧达人",
+    "AppV7 | 小柚子",
+    "AppV7 | 蒙太奇",
+    "AppV7 | 小黄人",
+    "WexAiYiYs",
+    "WexHanXiaoQuan",
+]
 
-# ==========================
-# 读取 JSON
-# ==========================
-def load_json(file):
-    with open(file, "r", encoding="utf-8") as f:
-        return json.load(f)
+OUTPUT_FILE = "fish_mb.json"
 
 # ==========================
 # 保存 JSON
@@ -192,28 +119,27 @@ def main():
 
     print()
     print("====================")
-    print("按分组生成站点文件...")
+    print("生成纯秒播站点文件...")
     print("====================")
 
-    for group_name, cfg in GROUPS.items():
-        sites, missing = build_sites(source_sites, cfg["keys"])
-        if len(sites) == 0:
-            print(f"⚠️ [{group_name}] 没有匹配到任何站点，跳过生成 {cfg['file']}")
-            continue
+    sites, missing = build_sites(source_sites, KEYS)
+    if len(sites) == 0:
+        print(f"⚠️ 没有匹配到任何站点，跳过生成 {OUTPUT_FILE}")
+        return
 
-        out = data.copy()
-        out["sites"] = sites
-        save_json(cfg["file"], out)
+    out = data.copy()
+    out["sites"] = sites
+    save_json(OUTPUT_FILE, out)
 
-        print()
-        print(f"---- [{group_name}] {cfg['file']} ----")
-        print(f"站点数量: {len(sites)}")
-        if missing:
-            print("⚠️ 源接口缺少以下 key:")
-            for k in missing:
-                print("   -", k)
-        for i, s in enumerate(sites, 1):
-            print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
+    print()
+    print(f"---- [纯秒播] {OUTPUT_FILE} ----")
+    print(f"站点数量: {len(sites)}")
+    if missing:
+        print("⚠️ 源接口缺少以下 key:")
+        for k in missing:
+            print("   -", k)
+    for i, s in enumerate(sites, 1):
+        print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
 
     # ==========================
     # UTC+8 时间
