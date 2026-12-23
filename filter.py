@@ -1,7 +1,6 @@
 import json
 import urllib.request
 import os
-import time
 from datetime import datetime, timezone, timedelta
 
 # ==========================
@@ -61,15 +60,10 @@ KEYS = [
     "WexHanXiaoQuan",
 ]
 
-OUTPUT_FILE = "fish_mb.json"
+OUTPUT_FILE = "fish.json"
 
 # ==========================
-# 同步间隔（秒）：1 小时
-# ==========================
-SYNC_INTERVAL = 3600
-
-# ==========================
-# 保存 JSON（原子写入，避免写一半被读到）
+# 保存 JSON（原子写入）
 # ==========================
 def save_json(file, data):
     tmp = file + ".tmp"
@@ -90,12 +84,9 @@ def fetch_source():
         SOURCE,
         headers={"User-Agent": "Mozilla/5.0"}
     )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as response:
-            text = response.read().decode("utf-8-sig")
-            return json.loads(text)
-    except Exception as e:
-        raise Exception(f"接口获取失败: {e}")
+    with urllib.request.urlopen(req, timeout=30) as response:
+        text = response.read().decode("utf-8-sig")
+        return json.loads(text)
 
 # ==========================
 # 按给定 key 列表生成站点数组
@@ -116,10 +107,11 @@ def build_sites(source_sites, keys):
     return result, missing
 
 # ==========================
-# 单次采集同步
+# 主程序：单次执行
 # ==========================
-def sync_once():
+def main():
     start_time = datetime.now()
+
     data = fetch_source()
     source_sites = data.get("sites", [])
     if not source_sites:
@@ -132,8 +124,7 @@ def sync_once():
 
     sites, missing = build_sites(source_sites, KEYS)
     if len(sites) == 0:
-        print(f"⚠️ 没有匹配到任何站点，跳过生成 {OUTPUT_FILE}")
-        return
+        raise Exception("没有匹配到任何站点，未生成文件")
 
     out = data.copy()
     out["sites"] = sites
@@ -149,29 +140,13 @@ def sync_once():
     for i, s in enumerate(sites, 1):
         print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
 
-    # UTC+8 时间
     end_time = datetime.now(timezone(timedelta(hours=8)))
     print()
     print("====================")
-    print("本次同步完成")
+    print("同步完成")
     print("耗时:", str(datetime.now() - start_time))
     print("时间:", end_time.strftime("%Y-%m-%d %H:%M:%S"))
     print("====================")
-
-# ==========================
-# 主程序：每小时同步一次
-# ==========================
-def main():
-    print("定时同步已启动：每 1 小时同步一次（Ctrl+C 退出）")
-    while True:
-        try:
-            sync_once()
-        except Exception as e:
-            print(f"⚠️ 本次同步失败: {e}")
-
-        next_run = datetime.now() + timedelta(seconds=SYNC_INTERVAL)
-        print(f"下次同步时间: {next_run.strftime('%Y-%m-%d %H:%M:%S')}")
-        time.sleep(SYNC_INTERVAL)
 
 if __name__ == "__main__":
     main()
