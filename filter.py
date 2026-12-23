@@ -1,6 +1,7 @@
 import json
 import urllib.request
 import os
+import time
 from datetime import datetime, timezone, timedelta
 
 # ==========================
@@ -63,11 +64,18 @@ KEYS = [
 OUTPUT_FILE = "fish_mb.json"
 
 # ==========================
-# 保存 JSON
+# 同步间隔（秒）：6 小时
+# ==========================
+SYNC_INTERVAL = 6 * 3600   # 21600 秒
+
+# ==========================
+# 保存 JSON（原子写入，避免写一半被读到）
 # ==========================
 def save_json(file, data):
-    with open(file, "w", encoding="utf-8") as f:
+    tmp = file + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, file)
 
 # ==========================
 # 获取源接口
@@ -108,9 +116,9 @@ def build_sites(source_sites, keys):
     return result, missing
 
 # ==========================
-# 主程序
+# 单次采集同步
 # ==========================
-def main():
+def sync_once():
     start_time = datetime.now()
     data = fetch_source()
     source_sites = data.get("sites", [])
@@ -141,16 +149,28 @@ def main():
     for i, s in enumerate(sites, 1):
         print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
 
-    # ==========================
-    # UTC+8 时间
-    # ==========================
     end_time = datetime.now(timezone(timedelta(hours=8)))
     print()
     print("====================")
-    print("全部生成完成")
+    print("本次同步完成")
     print("耗时:", str(datetime.now() - start_time))
     print("时间:", end_time.strftime("%Y-%m-%d %H:%M:%S"))
     print("====================")
+
+# ==========================
+# 主程序：每 6 小时同步一次
+# ==========================
+def main():
+    print("定时同步已启动：每 6 小时同步一次（Ctrl+C 退出）")
+    while True:
+        try:
+            sync_once()
+        except Exception as e:
+            print(f"⚠️ 本次同步失败: {e}")
+
+        next_run = datetime.now() + timedelta(seconds=SYNC_INTERVAL)
+        print(f"下次同步时间: {next_run.strftime('%Y-%m-%d %H:%M:%S')}")
+        time.sleep(SYNC_INTERVAL)
 
 if __name__ == "__main__":
     main()
