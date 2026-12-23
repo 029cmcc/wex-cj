@@ -64,9 +64,9 @@ KEYS = [
 OUTPUT_FILE = "fish_mb.json"
 
 # ==========================
-# 同步间隔（秒）：6 小时
+# 同步间隔（秒）：1 小时
 # ==========================
-SYNC_INTERVAL = 6 * 3600   # 21600 秒
+SYNC_INTERVAL = 3600
 
 # ==========================
 # 保存 JSON（原子写入，避免写一半被读到）
@@ -149,6 +149,7 @@ def sync_once():
     for i, s in enumerate(sites, 1):
         print(f"{i:02d}. {s.get('name','')} [{s.get('key','')}]")
 
+    # UTC+8 时间
     end_time = datetime.now(timezone(timedelta(hours=8)))
     print()
     print("====================")
@@ -158,10 +159,10 @@ def sync_once():
     print("====================")
 
 # ==========================
-# 主程序：每 6 小时同步一次
+# 主程序：每小时同步一次
 # ==========================
 def main():
-    print("定时同步已启动：每 6 小时同步一次（Ctrl+C 退出）")
+    print("定时同步已启动：每 1 小时同步一次（Ctrl+C 退出）")
     while True:
         try:
             sync_once()
